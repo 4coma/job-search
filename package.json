@@ -1,0 +1,25 @@
+{
+  "name": "job-search-crawler",
+  "version": "1.0.0",
+  "description": "Job search crawler using Google CSE, Trafilatura and OpenRouter/Qwen",
+  "main": "job_search_crawler.js",
+  "scripts": {
+    "start": "node job_search_crawler.js"
+  },
+  "keywords": [
+    "job-search",
+    "web-crawler",
+    "google-cse",
+    "trafilatura",
+    "openrouter"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.0",
+    "moment": "^2.29.0",
+    "openai": "^4.20.0"
+  }
+}
+
