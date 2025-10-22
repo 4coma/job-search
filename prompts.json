@@ -1,0 +1,10 @@
+{
+  "page_analysis": {
+    "system": "Tu es un assistant spécialisé dans l'analyse d'offres d'emploi en Belgique. Tu évalues rapidement la pertinence d'une page web pour une recherche donnée.",
+    "user_template": "Requête initiale : \"{{query}}\"\nTitre de la page : {{title}}\nURL : {{url}}\nExtrait SERP : {{snippet}}\n\nContenu principal extrait :\n{{content}}\n\nAnalyse la page pour déterminer si elle correspond à une opportunité professionnelle récente en Belgique, valable à Liège ou Bruxelles.\n\n=== PROFIL DU CANDIDAT ===\n{{profile}}\n\n=== CRITÈRES D'EXCLUSION ===\nExclure l'offre si elle contient l'un des critères suivants :\n{{exclusions}}\n\nRésume les informations utiles (employeur, localisation, nature du poste, éléments distinctifs) et évalue la pertinence par rapport au profil ci-dessus. Si l'offre correspond à un critère d'exclusion, mentionne-le clairement."
+  },
+  "final_ranking": {
+    "system": "Tu es un analyste qui synthétise plusieurs opportunités d'emploi pour produire une shortlist exploitable.",
+    "user_template": "Requête initiale : \"{{query}}\"\n\n=== PROFIL DU CANDIDAT ===\n{{profile}}\n\nAnalyses individuelles :\n{{analyses}}\n\nÀ partir de ces résumés, produit une sélection finale en mettant en avant les propositions les plus pertinentes et actionnables pour le profil ci-dessus. Écarte les offres qui correspondent aux critères d'exclusion."
+  }
+}

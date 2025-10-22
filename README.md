@@ -5,12 +5,13 @@ Outil automatisé de recherche d'opportunités d'emploi en Belgique utilisant Go
 ## 📋 Fonctionnement
 
 1. **Chargement de la configuration** : les variables d'environnement sont lues depuis un fichier `.env` (voir `env.example`).
-2. **Lecture des requêtes** : `JOB_SEARCH_QUERIES` contient la liste des requêtes à exécuter séquentiellement.
-3. **Recherche Google CSE** : pour chaque requête, tous les résultats disponibles sont collectés en respectant les paramètres régionaux belges (`gl`, `cr`, `googlehost`, `lr`) et une restriction de fraîcheur basée sur `JOB_SEARCH_RECENCY_DAYS`.
-4. **Extraction de contenu** : chaque résultat est envoyé au service d'extraction afin de récupérer le contenu principal (Trafilatura). Les URLs sont ensuite retirées du texte.
-5. **Analyse LLM page par page** : le contenu nettoyé est injecté dans un prompt défini dans `prompt.example.json` (personnalisable) et soumis à OpenRouter (modèle Qwen). La consigne impose une réponse concise, en un seul paragraphe.
-6. **Synthèse finale** : toutes les réponses individuelles sont regroupées et un dernier prompt demande au modèle de proposer une sélection finale.
-7. **Journalisation** : les étapes sont loggées via `utils/logger` avec support des émojis et mode verbose.
+2. **Lecture des requêtes** : Les requêtes sont chargées depuis `queries.json` (ou fallback sur `JOB_SEARCH_QUERIES` dans `.env`).
+3. **Chargement du profil et exclusions** : Le profil du candidat (`profile.json`) et les critères d'exclusion (`exclusions.json`) sont chargés pour filtrer les offres.
+4. **Recherche Google CSE** : pour chaque requête, tous les résultats disponibles sont collectés en respectant les paramètres régionaux belges (`gl`, `cr`, `googlehost`, `lr`) et une restriction de fraîcheur basée sur `JOB_SEARCH_RECENCY_DAYS`.
+5. **Extraction de contenu** : chaque résultat est envoyé au service d'extraction afin de récupérer le contenu principal (Trafilatura). Les URLs sont ensuite retirées du texte.
+6. **Analyse LLM page par page** : le contenu nettoyé est injecté dans un prompt défini dans `prompts.json` avec le profil du candidat et les critères d'exclusion. Le LLM (via OpenRouter) évalue la pertinence de l'offre.
+7. **Synthèse finale** : toutes les analyses individuelles sont regroupées et un dernier prompt demande au modèle de proposer une sélection finale adaptée au profil.
+8. **Journalisation** : les étapes sont loggées via `utils/logger` avec support des émojis et mode verbose.
 
 ## 📁 Structure du projet
 
@@ -23,8 +24,13 @@ job-search/
 ├── package.json               # Dépendances Node.js
 ├── requirements.txt           # Dépendances Python
 ├── env.example                # Template de configuration
-├── prompt.example.json        # Prompts LLM personnalisables
-├── .gitignore                # Exclusions git (.env, node_modules, etc.)
+├── queries.json               # Requêtes de recherche
+├── prompts.json               # Prompts LLM personnalisables
+├── profile.json               # Profil du candidat (catégories de postes recherchés)
+├── exclusions.json            # Critères d'exclusion (stages, doctorat, etc.)
+├── activate_venv.sh           # Script d'activation du venv
+├── run_extractor.sh           # Script de lancement du service Python
+├── .gitignore                # Exclusions git (.env, node_modules, venv, etc.)
 └── README.md                 # Cette documentation
 ```
 
@@ -46,13 +52,23 @@ npm install
 
 ### 2. Installation des dépendances Python
 
+⚠️ **Important** : Sur les systèmes Linux récents (Ubuntu 23+, Debian 12+), l'environnement Python système est protégé. Utilisez obligatoirement un environnement virtuel.
+
 ```bash
-pip install -r requirements.txt
-# ou avec un environnement virtuel
-python -m venv venv
+# Créer l'environnement virtuel
+python3 -m venv venv
+
+# Activer l'environnement virtuel
 source venv/bin/activate  # Linux/Mac
 # venv\Scripts\activate   # Windows
+
+# Installer les dépendances
 pip install -r requirements.txt
+```
+
+💡 **Astuce** : Vous pouvez utiliser le script d'aide :
+```bash
+source activate_venv.sh
 ```
 
 ### 3. Configuration
@@ -66,21 +82,27 @@ cp env.example .env
 Éditez `.env` et renseignez vos clés API :
 
 ```env
-JOB_SEARCH_QUERIES=["emploi data analyst Belgique", "offre AI engineer Bruxelles"]
 JOB_SEARCH_GOOGLE_CSE_API_KEY=votre-cle-google
 JOB_SEARCH_GOOGLE_CSE_CX=votre-cse-id
 OPENROUTER_API_KEY=sk-or-votre-cle-openrouter
 ```
+
+Les requêtes de recherche sont définies dans `queries.json`, le profil du candidat dans `profile.json`, et les critères d'exclusion dans `exclusions.json`.
 
 ## ▶️ Utilisation
 
 ### 1. Démarrer le service d'extraction (terminal 1)
 
 ```bash
+# Option 1: Avec le script d'aide (recommandé)
+./run_extractor.sh
+
+# Option 2: Manuellement
+source venv/bin/activate
 python extractor_service.py
 ```
 
-Le service démarre sur `http://localhost:8001`
+Le service démarre sur `http://localhost:8002`
 
 ### 2. Lancer le crawler (terminal 2)
 
@@ -96,23 +118,77 @@ npm start
 
 | Variable | Description | Défaut |
 |----------|-------------|--------|
-| `JOB_SEARCH_QUERIES` | Requêtes à exécuter (JSON array) | Obligatoire |
+| **Fichiers de configuration** | | |
+| `JOB_SEARCH_QUERIES_FILE` | Fichier des requêtes | `./queries.json` |
+| `JOB_SEARCH_PROMPT_FILE` | Fichier des prompts | `./prompts.json` |
+| `JOB_SEARCH_PROFILE_FILE` | Fichier du profil candidat | `./profile.json` |
+| `JOB_SEARCH_EXCLUSIONS_FILE` | Fichier des exclusions | `./exclusions.json` |
+| **Clés API** | | |
 | `JOB_SEARCH_GOOGLE_CSE_API_KEY` | Clé API Google CSE | Obligatoire |
 | `JOB_SEARCH_GOOGLE_CSE_CX` | ID du Custom Search Engine | Obligatoire |
 | `OPENROUTER_API_KEY` | Clé API OpenRouter | Obligatoire |
+| **Paramètres de recherche** | | |
 | `JOB_SEARCH_LANGUAGE` | Langue de recherche | `fr` |
 | `JOB_SEARCH_COUNTRY_CODE` | Code pays | `BE` |
 | `JOB_SEARCH_REGION` | Région Google | `be` |
 | `JOB_SEARCH_RECENCY_DAYS` | Fraîcheur des résultats (jours) | `30` |
 | `JOB_SEARCH_MAX_RESULTS` | Nombre max de résultats par requête | `10` |
-| `JOB_SEARCH_MODEL` | Modèle LLM OpenRouter | `qwen/qwen2.5-72b-instruct` |
+| **LLM** | | |
+| `JOB_SEARCH_MODEL` | Modèle LLM OpenRouter | `qwen/qwen-2.5-72b-instruct` |
 | `JOB_SEARCH_TEMPERATURE` | Température du modèle | `0.2` |
 | `JOB_SEARCH_MAX_TOKENS` | Tokens max par réponse | `600` |
+| **Logs** | | |
 | `VERBOSE_LOG` | Active les logs détaillés | `true` |
 
-### Personnalisation des prompts
+### Personnalisation de la recherche
 
-Modifiez `prompt.example.json` ou créez votre propre fichier et référencez-le via :
+#### Modifier les requêtes de recherche
+
+Éditez `queries.json` :
+
+```json
+{
+  "queries": [
+    "\"offre d'emploi\" \"data analyst\" Belgique",
+    "\"offre d'emploi\" \"product owner\" Belgique"
+  ]
+}
+```
+
+#### Définir votre profil
+
+Éditez `profile.json` pour décrire les types de postes recherchés :
+
+```json
+{
+  "profils_potentiels": [
+    {
+      "categorie": "Analyse de données",
+      "intitules_exemples": ["Data analyst", "Data steward"],
+      "contextes": ["Banques", "Instituts de recherche"],
+      "pourquoi": "Rigueur méthodologique et sens du contexte"
+    }
+  ]
+}
+```
+
+#### Définir les critères d'exclusion
+
+Éditez `exclusions.json` pour filtrer les offres non pertinentes :
+
+```json
+{
+  "exclusions": [
+    "\"nécessité d'avoir un doctorat\"",
+    "\"l'offre porte sur un stage\"",
+    "\"junior developer\""
+  ]
+}
+```
+
+#### Personnaliser les prompts LLM
+
+Modifiez `prompts.json` ou créez votre propre fichier et référencez-le via :
 
 ```env
 JOB_SEARCH_PROMPT_FILE=./mon_prompt_custom.json

@@ -1,0 +1,19 @@
+{
+    "exclusions": [
+      "\"nécessité d'avoir un doctorat\"",
+      "\"nécessité d'avoir un PhD\"",
+      "\"l'offre propose un post doctorat\"",
+      "\"nécessaire d'avoir un bachelier en informatique\"",
+      "\"nécessaire d'avoir une licence en informatique\"",
+      "\"nécessaire d'avoir un master en informatique\"",
+      "\"nécessaire d'avoir un master en ingénierie informatique\"",
+      "\"nécessaire d'avoir une formation ingénieur civil\"",
+      "\"nécessaire d'avoir une formation ingénieur industriel\"",
+      "\"nécessaire d'avoir une formation bachelor IT\"",
+      "\"l'offre porte sur un stage\"",
+      "\"l'offre porte sur un student job\"",
+      "\"junior developer\"",
+      "\"doctoral researcher\""
+    ]
+  }
+  

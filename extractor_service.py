@@ -134,11 +134,13 @@ async def extract_content(request: ExtractionRequest):
 
 
 if __name__ == "__main__":
-    logger.info("🚀 Démarrage du service d'extraction Trafilatura")
+    import os
+    port = int(os.getenv('EXTRACTOR_SERVICE_PORT', '8002'))
+    logger.info(f"🚀 Démarrage du service d'extraction Trafilatura sur le port {port}")
     uvicorn.run(
         app,
         host="0.0.0.0",
-        port=8001,
+        port=port,
         log_level="info"
     )
 

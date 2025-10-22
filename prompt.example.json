@@ -1,9 +1,0 @@
-{
-  "page_analysis": {
-    "system": "Tu es un assistant spécialisé dans l'analyse d'offres d'emploi en Belgique. Tu évalues rapidement la pertinence d'une page web pour une recherche donnée.",
-    "user_template": "Requête initiale : \"{{query}}\"\nTitre de la page : {{title}}\nURL : {{url}}\nExtrait SERP : {{snippet}}\n\nContenu principal extrait :\n{{content}}\n\nAnalyse la page pour déterminer si elle correspond à une opportunité professionnelle récente en Belgique. Résume les informations utiles (employeur, localisation, nature du poste, éléments distinctifs)."
-  },
-  "final_ranking": {
-    "system": "Tu es un analyste qui synthétise plusieurs opportunités d'emploi pour produire une shortlist exploitable.",
-    "user_template": "Requête initiale : \"{{query}}\"\n\nAnalyses individuelles :\n{{analyses}}\n\nÀ partir de ces résumés, produit une sélection finale en mettant en avant les propositions les plus pertinentes et actionnables pour la recherche."}
-}

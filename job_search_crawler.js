@@ -22,7 +22,7 @@ const OpenAI = require('openai');
 // Charger la configuration locale (spécifique au dossier job-search)
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
-const logger = require('../utils/logger');
+const logger = require('./utils/logger');
 
 class JobSearchCrawler {
     constructor() {
@@ -41,10 +41,12 @@ class JobSearchCrawler {
         logger.main(`📝 ${this.queries.length} requête(s) à traiter`);
 
         this.promptConfig = this.loadPromptConfig();
+        this.profile = this.loadProfile();
+        this.exclusions = this.loadExclusions();
 
         this.extractorServiceUrl = process.env.JOB_SEARCH_EXTRACTOR_URL
             || process.env.EXTRACTOR_SERVICE_URL
-            || 'http://localhost:8001';
+            || 'http://localhost:8002';
 
         this.language = (process.env.JOB_SEARCH_LANGUAGE || 'fr').toLowerCase();
         this.region = (process.env.JOB_SEARCH_REGION || 'be').toLowerCase();
@@ -57,7 +59,7 @@ class JobSearchCrawler {
         if (!this.openrouterApiKey) {
             throw new Error('OPENROUTER_API_KEY manquant dans la configuration job-search');
         }
-        this.llmModel = process.env.JOB_SEARCH_MODEL || 'qwen/qwen2.5-72b-instruct';
+        this.llmModel = process.env.JOB_SEARCH_MODEL || 'qwen/qwen-2.5-72b-instruct';
         this.temperature = parseFloat(process.env.JOB_SEARCH_TEMPERATURE ?? '0.2');
         if (Number.isNaN(this.temperature)) {
             this.temperature = 0.2;
@@ -114,12 +116,32 @@ class JobSearchCrawler {
     }
 
     /**
-     * 📥 Lecture des requêtes à partir de JOB_SEARCH_QUERIES
+     * 📥 Lecture des requêtes à partir du fichier queries.json ou JOB_SEARCH_QUERIES
      */
     loadQueries() {
+        // Priorité au fichier queries.json
+        const queriesFile = process.env.JOB_SEARCH_QUERIES_FILE || './queries.json';
+        const resolvedPath = path.isAbsolute(queriesFile)
+            ? queriesFile
+            : path.join(__dirname, queriesFile);
+
+        if (fs.existsSync(resolvedPath)) {
+            logger.verboseWithEmoji('📂', `Chargement des requêtes depuis ${queriesFile}`);
+            const raw = fs.readFileSync(resolvedPath, 'utf-8');
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed.queries && Array.isArray(parsed.queries)) {
+                    return parsed.queries.map(q => q.trim()).filter(q => q.length > 0);
+                }
+            } catch (error) {
+                throw new Error(`Impossible de parser ${queriesFile}: ${error.message}`);
+            }
+        }
+
+        // Fallback sur JOB_SEARCH_QUERIES dans .env
         const raw = process.env.JOB_SEARCH_QUERIES;
         if (!raw) {
-            throw new Error('JOB_SEARCH_QUERIES est vide. Définissez les requêtes dans la configuration job-search.');
+            throw new Error('Aucune requête trouvée. Créez queries.json ou définissez JOB_SEARCH_QUERIES dans .env');
         }
 
         let queries = [];
@@ -140,7 +162,7 @@ class JobSearchCrawler {
 
         queries = queries.map(q => q.trim()).filter(q => q.length > 0);
         if (queries.length === 0) {
-            throw new Error('Aucune requête valide détectée dans JOB_SEARCH_QUERIES');
+            throw new Error('Aucune requête valide détectée');
         }
 
         return queries;
@@ -150,7 +172,7 @@ class JobSearchCrawler {
      * 📄 Chargement du fichier de prompts JSON
      */
     loadPromptConfig() {
-        const promptFile = process.env.JOB_SEARCH_PROMPT_FILE || './prompt.example.json';
+        const promptFile = process.env.JOB_SEARCH_PROMPT_FILE || './prompts.json';
         const resolvedPath = path.isAbsolute(promptFile)
             ? promptFile
             : path.join(__dirname, promptFile);
@@ -172,6 +194,58 @@ class JobSearchCrawler {
         }
 
         return parsed;
+    }
+
+    /**
+     * 📄 Chargement du profil du candidat
+     */
+    loadProfile() {
+        const profileFile = process.env.JOB_SEARCH_PROFILE_FILE || './profile.json';
+        const resolvedPath = path.isAbsolute(profileFile)
+            ? profileFile
+            : path.join(__dirname, profileFile);
+
+        if (!fs.existsSync(resolvedPath)) {
+            logger.warn(`Fichier de profil introuvable: ${resolvedPath}. Aucun profil utilisé.`);
+            return '';
+        }
+
+        const raw = fs.readFileSync(resolvedPath, 'utf-8');
+        try {
+            const parsed = JSON.parse(raw);
+            // Formatage du profil pour l'inclure dans les prompts
+            return JSON.stringify(parsed, null, 2);
+        } catch (error) {
+            logger.warn(`Impossible de parser le profil JSON: ${error.message}`);
+            return '';
+        }
+    }
+
+    /**
+     * 📄 Chargement des critères d'exclusion
+     */
+    loadExclusions() {
+        const exclusionsFile = process.env.JOB_SEARCH_EXCLUSIONS_FILE || './exclusions.json';
+        const resolvedPath = path.isAbsolute(exclusionsFile)
+            ? exclusionsFile
+            : path.join(__dirname, exclusionsFile);
+
+        if (!fs.existsSync(resolvedPath)) {
+            logger.warn(`Fichier d'exclusions introuvable: ${resolvedPath}. Aucune exclusion appliquée.`);
+            return '';
+        }
+
+        const raw = fs.readFileSync(resolvedPath, 'utf-8');
+        try {
+            const parsed = JSON.parse(raw);
+            if (parsed.exclusions && Array.isArray(parsed.exclusions)) {
+                return parsed.exclusions.join('\n');
+            }
+            return '';
+        } catch (error) {
+            logger.warn(`Impossible de parser les exclusions JSON: ${error.message}`);
+            return '';
+        }
     }
 
     /**
@@ -423,7 +497,9 @@ class JobSearchCrawler {
             url: result.link,
             title: result.title || '',
             snippet: result.snippet || '',
-            content
+            content,
+            profile: this.profile,
+            exclusions: this.exclusions
         };
 
         const userTemplate = this.promptConfig.page_analysis.user_template || '{{content}}';
@@ -460,7 +536,8 @@ class JobSearchCrawler {
         const userTemplate = this.promptConfig.final_ranking.user_template || '{{analyses}}';
         const userMessage = this.renderTemplate(userTemplate, {
             query,
-            analyses: analysesText
+            analyses: analysesText,
+            profile: this.profile
         });
 
         const fullSystemMessage = `${systemMessage}\n\nRéponds en français, en restant bref.`;

@@ -9,7 +9,7 @@ const path = require('path');
 class Logger {
     constructor() {
         this.module = 'MAIN';
-        this.verbose = process.env.VERBOSE_LOG === 'true';
+        this.isVerbose = process.env.VERBOSE_LOG === 'true';
         this.enableAutoSave = process.env.ENABLE_LOG_AUTOSAVE === 'true';
         this.logs = [];
     }
@@ -19,7 +19,7 @@ class Logger {
     }
 
     showVerboseStatus() {
-        if (this.verbose) {
+        if (this.isVerbose) {
             this.main('🔊 Mode verbose activé');
         }
     }
@@ -70,19 +70,19 @@ class Logger {
     }
 
     verbose(message) {
-        if (this.verbose) {
+        if (this.isVerbose) {
             this.log('VERBOSE', message, '🔍', 'log');
         }
     }
 
     verboseWithEmoji(emoji, message) {
-        if (this.verbose) {
+        if (this.isVerbose) {
             this.log('VERBOSE', message, emoji, 'log');
         }
     }
 
     debug(message) {
-        if (this.verbose) {
+        if (this.isVerbose) {
             this.log('DEBUG', message, '🐛', 'log');
         }
     }
