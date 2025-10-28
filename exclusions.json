@@ -13,7 +13,12 @@
       "\"l'offre porte sur un stage\"",
       "\"l'offre porte sur un student job\"",
       "\"junior developer\"",
-      "\"doctoral researcher\""
+      "\"doctoral researcher\"",
+      "\"la page concerne une formation\"",
+      "\"la page concerne un cours\"",
+      "\"la page concerne une certification\"",
+      "\"la page concerne un programme éducatif\"",
+      "\"la page concerne des tutoriels\""
     ]
   }
   

@@ -1,26 +1,32 @@
 {
-    "queries": [
-      "\"offre d'emploi\" \"concepteur de systèmes numériques\" Belgique",
-      "\"offre d'emploi\" \"architecte d’information\" Belgique",
-      "\"offre d'emploi\" \"gouvernance de données\" Belgique",
-      "\"offre d'emploi\" \"data analyst\" Belgique",
-      "\"offre d'emploi\" \"coordinateur innovation numérique\" Belgique",
-      "\"offre d'emploi\" \"product owner\" Belgique",
-      "\"offre d'emploi\" \"chef de projet numérique\" Belgique",
-      "\"offre d'emploi\" \"plateforme numérique\" Belgique",
-      "\"offre d'emploi\" \"knowledge designer\" Belgique",
-      "\"offre d'emploi\" \"modélisation sémantique\" Belgique",
-      "\"offre d'emploi\" \"documentation numérique\" Belgique",
-      "\"offre d'emploi\" \"conseiller numérique\" Belgique",
-      "\"offre d'emploi\" \"chef de projet digital\" Belgique",
-      "\"offre d'emploi\" \"transformation numérique\" Belgique",
-      "\"offre d'emploi\" développeur fullstack Belgique",
-      "\"offre d'emploi\" développeur web Belgique",
-      "\"offre d'emploi\" développeur Node.js Belgique",
-      "\"offre d'emploi\" développeur NestJS Belgique",
-      "\"offre d'emploi\" développeur PostgreSQL Belgique",
-      "\"offre d'emploi\" développeur data Belgique",
-      "\"offre d'emploi\" R&D développeur Belgique",
-      "\"offre d'emploi\" ingénieur en traitement de données Belgique"
-    ]
-  }
+  "queries": [
+    "offre d'emploi architecte de l'information OR information architect Belgique OR Belgium",
+    "offre d'emploi analyste fonctionnel OR functional analyst OR business analyst Belgique OR Belgium",
+    "offre d'emploi knowledge engineer OR ontologist OR taxonomist OR information architect Belgique OR Belgium",
+    "offre d'emploi concepteur de systèmes numériques OR system architect OR solution architect Belgique OR Belgium",
+    "offre d'emploi modélisation sémantique OR semantic modeler OR knowledge graph Belgique OR Belgium",
+
+    "offre d'emploi data steward OR data governance OR data quality Belgique OR Belgium",
+    "offre d'emploi data analyst OR BI analyst OR business intelligence Belgique OR Belgium",
+    "offre d'emploi data engineer OR data pipeline OR ETL OR SQL OR PostgreSQL Belgique OR Belgium",
+    "offre d'emploi metadata specialist OR Collibra OR data catalog OR MDM Belgique OR Belgium",
+
+    "offre d'emploi R&D OR research engineer OR digital innovation OR innovation manager Belgique OR Belgium",
+    "offre d'emploi coordinateur innovation numérique OR innovation project manager Belgique OR Belgium",
+    "offre d'emploi ingénieur IA OR machine learning engineer OR NLP engineer Belgique OR Belgium",
+
+    "offre d'emploi product owner OR product manager OR chef de projet digital Belgique OR Belgium",
+    "offre d'emploi chef de projet numérique OR digital project manager Belgique OR Belgium",
+    "offre d'emploi service designer OR UX designer OR design researcher Belgique OR Belgium",
+
+    "offre d'emploi développeur fullstack OR full stack developer OR web developer Belgique OR Belgium",
+    "offre d'emploi développeur Node.js OR NestJS OR backend developer Belgique OR Belgium",
+    "offre d'emploi développeur Angular OR React OR frontend developer Belgique OR Belgium",
+    "offre d'emploi développeur PostgreSQL OR database developer Belgique OR Belgium",
+    "offre d'emploi développeur data OR data developer OR data engineer Belgique OR Belgium",
+
+    "offre d'emploi conseiller numérique OR digital advisor OR digital transformation Belgique OR Belgium",
+    "offre d'emploi transformation numérique OR digital strategy OR e-government Belgique OR Belgium",
+    "offre d'emploi expert innovation secteur public OR public sector innovation Belgique OR Belgium"
+  ]
+}

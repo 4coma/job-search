@@ -181,10 +181,14 @@ npm start
   "exclusions": [
     "\"nécessité d'avoir un doctorat\"",
     "\"l'offre porte sur un stage\"",
-    "\"junior developer\""
+    "\"junior developer\"",
+    "\"la page concerne une formation\"",
+    "\"la page concerne un cours\""
   ]
 }
 ```
+
+**Note** : Les pages de formation, cours, tutoriels et certifications sont automatiquement exclues par le système, en plus des critères définis ici.
 
 #### Personnaliser les prompts LLM
 
@@ -194,21 +198,214 @@ Modifiez `prompts.json` ou créez votre propre fichier et référencez-le via :
 JOB_SEARCH_PROMPT_FILE=./mon_prompt_custom.json
 ```
 
+## 📊 Résultats et Rapports
+
+### Fichiers générés
+
+À la fin de chaque exécution, le crawler génère automatiquement 3 fichiers dans le dossier `results/` :
+
+1. **`job-search-results-YYYY-MM-DD.json`** : Fichier JSON structuré complet contenant :
+   - Métadonnées de l'exécution (date, configuration, profil, exclusions)
+   - **Synthèse globale croisant tous les résultats**
+   - Log d'exécution détaillé avec timestamps au format belge
+   - Résultats par requête avec toutes les étapes du raisonnement
+   - Analyses LLM complètes pour chaque offre
+
+2. **`job-search-report-YYYY-MM-DD.txt`** : Rapport texte formaté lisible avec :
+   - **Synthèse globale en tête de rapport**
+   - Synthèses structurées par requête (avec URLs des offres pertinentes)
+   - Liste des offres analysées
+   - Statistiques d'exécution
+
+3. **`job-search-report-YYYY-MM-DD.md`** : Rapport Markdown avec la même structure, facile à consulter sur GitHub
+
+### Synthèse Globale
+
+À la fin de l'exécution, une synthèse globale est générée qui croise TOUS les résultats de toutes les requêtes. Cette synthèse produit :
+- Un panorama du marché de l'emploi identifié
+- Les catégories d'opportunités regroupées
+- Les TOP 10-15 meilleures opportunités tous secteurs confondus avec URLs
+- Les tendances et insights (compétences recherchées, secteurs actifs)
+- Des recommandations d'actions prioritaires
+
+### Structure du JSON
+
+```json
+{
+  "metadata": {
+    "execution_date": "22/10/2025 17:30:45",
+    "total_queries": 22,
+    "profile": { ... },
+    "exclusions": [ ... ],
+    "configuration": { ... }
+  },
+  "execution_log": [
+    {
+      "timestamp": "22/10/2025 17:30:45",
+      "type": "START",
+      "message": "Lancement du Job Search Crawler",
+      "data": { ... }
+    }
+  ],
+  "results": [
+    {
+      "query": "offre emploi data analyst Belgique",
+      "start_time": "22/10/2025 17:30:45",
+      "end_time": "22/10/2025 17:32:10",
+      "duration_seconds": 85.23,
+      "analyses": [ ... ],
+      "detailed_analyses": [
+        {
+          "index": 1,
+          "url": "...",
+          "title": "...",
+          "steps": [
+            { "step": "extraction_start", "timestamp": "22/10/2025 17:30:46" },
+            { "step": "extraction_success", "timestamp": "22/10/2025 17:30:47", "content_length": 5234 },
+            { "step": "llm_analysis_start", "timestamp": "22/10/2025 17:30:47" },
+            { "step": "llm_analysis_success", "timestamp": "22/10/2025 17:30:52" }
+          ],
+          "llm_summary": "...",
+          "status": "success"
+        }
+      ],
+      "final_summary": "...",
+      "status": "success"
+    }
+  ]
+}
+```
+
 ## 📊 Exemple de sortie
 
 ```
 🚀 Lancement du Job Search Crawler
-📝 2 requête(s) à traiter
+📅 Démarrage: 22/10/2025 17:30:45
+📝 22 requête(s) à traiter
 
 🔍 Requête: "emploi data analyst Belgique"
-   🔗 10 résultat(s) récupéré(s)
-   ▶️ Analyse du résultat 1/10: Data Analyst - Brussels
+   🔗 30 résultat(s) récupéré(s)
+   ▶️ Analyse du résultat 1/30: Data Analyst - Brussels
       📥 Extraction via Trafilatura...
-      ✅ Résumé LLM généré
+      ✅ Analyse terminée en 3.42s
    ...
    ✅ Synthèse finale pour "emploi data analyst Belgique":
-   [Synthèse générée par le LLM]
+   
+   1. APERÇU GÉNÉRAL
+   [Résumé des opportunités trouvées]
+   
+   2. OFFRES PERTINENTES SÉLECTIONNÉES
+   - Data Analyst - SPF Justice (Bruxelles)
+     URL: https://...
+     Pertinence: Correspond au profil gouvernance de données...
+   
+   3. CONCLUSION
+   [Recommandation]
+
+📅 Fin: 22/10/2025 17:45:23
+✅ Flux terminé en 892.5s
+
+🌐 Génération de la synthèse globale croisant tous les résultats...
+📊 SYNTHÈSE GLOBALE:
+
+# SYNTHÈSE GLOBALE DE LA RECHERCHE D'EMPLOI
+
+## 1. PANORAMA DU MARCHÉ
+[Vue d'ensemble des 180 opportunités identifiées]
+
+## 2. CATÉGORIES D'OPPORTUNITÉS IDENTIFIÉES
+[Opportunités regroupées par type]
+
+## 3. TOP RECOMMANDATIONS
+[15 meilleures opportunités avec URLs]
+...
+
+📄 Résultats JSON sauvegardés: results/job-search-results-2025-10-22.json
+📝 Rapport texte sauvegardé: results/job-search-report-2025-10-22.txt
+📋 Rapport Markdown sauvegardé: results/job-search-report-2025-10-22.md
 ```
+
+## 🌐 Dashboard Web
+
+### Visualisation des offres pertinentes
+
+Le système inclut un dashboard web pour visualiser les offres d'emploi pertinentes avec alertes de deadline :
+
+```bash
+# Démarrer le dashboard
+./start-dashboard.sh
+
+# Ou manuellement
+node serve-dashboard.js
+
+# Port personnalisé
+DASHBOARD_PORT=3001 node serve-dashboard.js
+```
+
+**Accès** : http://localhost:3000/dashboard
+
+### Fonctionnalités du dashboard
+
+- 🎨 **Codes couleur** selon la proximité des deadlines :
+  - 🔴 Rouge : < 3 jours (urgent)
+  - 🟠 Orange : < 7 jours (bientôt)
+  - 🟢 Vert : < 15 jours (normal)
+  - 🔵 Bleu : > 15 jours (lointain)
+  - ⚫ Gris : sans deadline
+  - 🔴 Expirées : deadlines dépassées
+- 📊 **Statistiques** en temps réel (total, urgentes, bientôt, postulées, expirées)
+- 🔍 **Filtres** par statut et recherche textuelle
+- ➕ **Ajout manuel** d'offres d'emploi
+- ✏️ **Édition** des titres et deadlines
+- 🗑️ **Suppression** d'offres
+- ✅ **Marquage "postulée"** (exclut des stats d'urgence)
+- 🔄 **Actualisation** automatique toutes les 30 secondes
+- 📱 **Design responsive**
+
+### Base de données des URLs pertinentes
+
+Le crawler maintient automatiquement une base de données locale des URLs pertinentes dans `relevant-urls.json` :
+
+```json
+{
+  "updated_at": "2025-10-24T11:48:16.970Z",
+  "urls": [
+    {
+      "url": "https://jobs.ethias.be/fr/jobs/data-analyst-2279",
+      "added_at": "22/10/2025 10:30:15",
+      "deadline": "2025-10-25T23:59:59.000Z",
+      "title": "Data Analyst - Ethias",
+      "applied": false,
+      "deleted": false
+    }
+  ]
+}
+```
+
+**Fonctionnalités :**
+- ✅ **Déduplication automatique** : évite de re-analyser les URLs déjà jugées pertinentes
+- ✅ **Enrichissement progressif** : ajoute titre et date d'ajout automatiquement
+- ✅ **Gestion des deadlines** : vous pouvez compléter manuellement les deadlines
+- ✅ **Format belge** : toutes les dates au format DD/MM/YYYY HH:MM:SS
+- ✅ **Migration automatique** : conversion des anciens formats vers le nouveau
+- ✅ **Ajout manuel** : formulaire pour ajouter des offres manuellement
+- ✅ **Édition en ligne** : modification des titres et deadlines
+- ✅ **Marquage "postulée"** : suivi des candidatures
+- ✅ **Détection d'expiration** : alertes pour les deadlines dépassées
+- ✅ **Sauvegarde automatique** : modifications persistées en temps réel
+
+### Migration des URLs existantes
+
+Si vous avez déjà des URLs dans `relevant-urls.json`, migrez-les au nouveau format :
+
+```bash
+node migrate-urls.js
+```
+
+Cette commande :
+- ✅ Convertit toutes les URLs au nouveau format enrichi
+- ✅ Crée un backup automatique
+- ✅ Préserve les données existantes
 
 ## 🛠️ Dépannage
 
@@ -236,6 +433,42 @@ Ajoutez des clés supplémentaires pour rotation automatique :
 JOB_SEARCH_GOOGLE_CSE_API_KEY_2=...
 JOB_SEARCH_GOOGLE_CSE_CX_2=...
 ```
+
+### Dashboard ne se charge pas
+
+**Erreur** : Le dashboard affiche "Erreur de chargement"
+
+**Solution** : Vérifiez que le fichier `relevant-urls.json` existe et est accessible. Le dashboard a besoin de ce fichier pour fonctionner.
+
+### Port dashboard déjà utilisé
+
+**Erreur** : `Port 3000 déjà utilisé`
+
+**Solution** : Utilisez un port différent :
+```bash
+DASHBOARD_PORT=3001 node serve-dashboard.js
+```
+
+### Fonctionnalités avancées du dashboard
+
+#### Ajout manuel d'offres
+- Cliquez sur le bouton **"➕ Ajouter"** dans la barre de filtres
+- Remplissez le formulaire avec titre, URL et deadline (optionnel)
+- Validation automatique des URLs dupliquées
+
+#### Gestion des offres
+- **✏️ Édition** : Cliquez sur l'icône crayon pour modifier titre et deadline
+- **🗑️ Suppression** : Cliquez sur l'icône poubelle pour supprimer définitivement
+- **✅ Marquage "postulée"** : Cliquez sur l'icône check pour marquer comme candidature envoyée
+
+#### Codes couleur et statuts
+- **🔴 Rouge** : < 3 jours (urgent) - nécessite action immédiate
+- **🟠 Orange** : < 7 jours (bientôt) - à traiter rapidement  
+- **🟢 Vert** : < 15 jours (normal) - délai confortable
+- **🔵 Bleu** : > 15 jours (lointain) - pas d'urgence
+- **⚫ Gris** : sans deadline - à compléter manuellement
+- **🔴 Expirées** : deadlines dépassées - plus d'action possible
+- **✅ Postulées** : candidature envoyée - exclues des stats d'urgence
 
 ## 📝 License
 

@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Search Crawler - Interface Complète</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .job-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid #3498db;
+        }
+
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .job-card.red { border-left-color: #e74c3c; }
+        .job-card.orange { border-left-color: #f39c12; }
+        .job-card.green { border-left-color: #27ae60; }
+        .job-card.blue { border-left-color: #3498db; }
+        .job-card.gray { border-left-color: #95a5a6; }
+
+        .job-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .job-url {
+            color: #3498db;
+            text-decoration: none;
+            word-break: break-all;
+            font-size: 0.9em;
+        }
+
+        .job-url:hover {
+            text-decoration: underline;
+        }
+
+        .job-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            flex-wrap: wrap;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .form-group textarea {
+            min-height: 200px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        .execution-status {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+
+        .execution-status.running {
+            border-left-color: #f39c12;
+            background: #fef9e7;
+        }
+
+        .execution-status.error {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .execution-status.success {
+            border-left-color: #27ae60;
+            background: #f0f9f0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 8px 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .results-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .result-item h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .result-urls {
+            margin-top: 10px;
+        }
+
+        .url-item {
+            background: white;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #ecf0f1;
+        }
+
+        .url-item.system_excluded { border-left-color: #e74c3c; }
+        .url-item.user_deleted { border-left-color: #f39c12; }
+        .url-item.already_relevant { border-left-color: #27ae60; }
+        .url-item.analyzed { border-left-color: #3498db; }
+
+        .url-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .url-link {
+            color: #3498db;
+            text-decoration: none;
+            word-break: break-all;
+            font-size: 0.9em;
+        }
+
+        .url-link:hover {
+            text-decoration: underline;
+        }
+
+        .url-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .url-status.system_excluded {
+            background: #fdf2f2;
+            color: #e74c3c;
+        }
+
+        .url-status.user_deleted {
+            background: #fef9e7;
+            color: #f39c12;
+        }
+
+        .url-status.already_relevant {
+            background: #f0f9f0;
+            color: #27ae60;
+        }
+
+        .url-status.analyzed {
+            background: #e8f4fd;
+            color: #3498db;
+        }
+
+        /* Nouveaux styles pour l'interface améliorée */
+        .result-header {
+            cursor: pointer;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-header:hover {
+            background: #e9ecef;
+        }
+
+        .expand-icon {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            transition: transform 0.3s ease;
+        }
+
+        .result-details {
+            margin-top: 15px;
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+        }
+
+        .urls-summary {
+            margin-bottom: 20px;
+        }
+
+        .status-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .status-badge.system_excluded {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .status-badge.user_deleted {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .status-badge.already_relevant {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status-badge.retrieved {
+            background: #3498db;
+            color: white;
+        }
+
+        .status-badge.analyzed {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .status-section {
+            margin-bottom: 20px;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .status-header:hover {
+            background: #e9ecef;
+        }
+
+        .btn-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            color: #7f8c8d;
+        }
+
+        .status-urls {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .url-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .url-query {
+            font-size: 0.8em;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .result-actions {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .job-meta {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Job Search Crawler - Interface Complète</h1>
+            <p class="subtitle">Gestion des offres d'emploi, exécution du crawler et configuration</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="showTab('execution')">🚀 Exécution</button>
+            <button class="tab" onclick="showTab('results')">📋 Résultats</button>
+            <button class="tab" onclick="showTab('config')">⚙️ Configuration</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="section">
+                <h2>📊 Statistiques</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Chargement des statistiques...
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💼 Offres d'emploi pertinentes</h2>
+                <div class="filter-bar">
+                    <input type="text" id="searchInput" placeholder="🔍 Rechercher..." onkeyup="filterJobs()">
+                    <select id="statusFilter" onchange="filterJobs()">
+                        <option value="all">Tous les statuts</option>
+                        <option value="red">🔴 Urgent (< 3 jours)</option>
+                        <option value="orange">🟠 Bientôt (< 7 jours)</option>
+                        <option value="green">🟢 Normal (< 15 jours)</option>
+                        <option value="blue">🔵 Lointain (> 15 jours)</option>
+                        <option value="gray">⚫ Sans deadline</option>
+                        <option value="applied">✅ Postulées</option>
+                        <option value="expired">🔴 Expirées</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="refreshJobs()">🔄 Actualiser</button>
+                    <button class="btn btn-success" onclick="openAddModal()">➕ Ajouter</button>
+                </div>
+                <div id="jobsList">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Chargement des offres...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Execution Tab -->
+        <div id="execution" class="tab-content">
+            <div class="section">
+                <h2>🚀 Exécution du Crawler</h2>
+                <div id="executionStatus" class="execution-status">
+                    <h3>État de l'exécution</h3>
+                    <p id="executionMessage">Aucune exécution en cours</p>
+                    <div id="executionProgress" style="display: none;">
+                        <div style="background: #ecf0f1; border-radius: 10px; height: 20px; margin: 10px 0;">
+                            <div id="progressBar" style="background: #3498db; height: 100%; border-radius: 10px; width: 0%; transition: width 0.3s ease;"></div>
+                        </div>
+                        <p id="progressText">0%</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="testMode">
+                        <label for="testMode">Mode test (1 requête seulement)</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button class="btn btn-primary" id="executeBtn" onclick="executeCrawler()">🚀 Lancer l'exécution</button>
+                    <button class="btn btn-danger" id="stopBtn" onclick="stopExecution()" style="display: none;">⏹️ Arrêter</button>
+                    <button class="btn btn-secondary" id="clearLogsBtn" onclick="clearLogs()" style="display: none;">🗑️ Vider les logs</button>
+                </div>
+                
+                <div class="section" id="logsSection" style="display: none;">
+                    <h3>📋 Logs d'exécution</h3>
+                    <div id="logsContainer" style="background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 8px; max-height: 400px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.9em; white-space: pre-wrap;">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Chargement des logs...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Tab -->
+        <div id="results" class="tab-content">
+            <div class="section">
+                <h2>📋 Historique des exécutions</h2>
+                <div class="filter-bar">
+                    <input type="text" id="resultsSearch" placeholder="🔍 Rechercher dans les résultats..." onkeyup="filterResults()">
+                    <select id="dateFilter" onchange="filterResults()">
+                        <option value="all">Toutes les dates</option>
+                    </select>
+                </div>
+                <div id="resultsList" class="results-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Chargement des résultats...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Tab -->
+        <div id="config" class="tab-content">
+            <div class="section">
+                <h2>⚙️ Configuration</h2>
+                <div class="tabs">
+                    <button class="tab active" onclick="showConfigTab('profile')">Profil</button>
+                    <button class="tab" onclick="showConfigTab('queries')">Requêtes</button>
+                    <button class="tab" onclick="showConfigTab('exclusions')">Exclusions</button>
+                </div>
+                
+                <div id="configContent">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Chargement de la configuration...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ Ajouter une offre</h3>
+                <span class="close" onclick="closeAddModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addForm">
+                    <div class="form-group">
+                        <label for="addTitle">Titre du poste *:</label>
+                        <input type="text" id="addTitle" required placeholder="Ex: Data Analyst - Company">
+                    </div>
+                    <div class="form-group">
+                        <label for="addUrl">URL de l'offre *:</label>
+                        <input type="url" id="addUrl" required placeholder="https://example.com/job">
+                    </div>
+                    <div class="form-group">
+                        <label for="addDeadline">Deadline (optionnel):</label>
+                        <input type="date" id="addDeadline" placeholder="2025-12-31">
+                        <small style="color: #6c757d; font-size: 0.8em;">Sélectionnez une date (format: YYYY-MM-DD)</small>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Ajouter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ Modifier l'offre</h3>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editUrl">
+                    <div class="form-group">
+                        <label for="editTitle">Titre du poste:</label>
+                        <input type="text" id="editTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDeadline">Deadline:</label>
+                        <input type="date" id="editDeadline">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Sauvegarder</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🗑️ Supprimer l'offre</h3>
+                <span class="close" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer cette offre d'emploi ?</p>
+                <p><strong id="deleteTitle"></strong></p>
+                <p><small id="deleteUrl" style="color: #7f8c8d;"></small></p>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="closeDeleteModal()">Annuler</button>
+                    <button class="btn btn-danger" onclick="confirmDelete()">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let allJobs = [];
+        let allResults = [];
+        let currentConfig = {};
+
+        // Variables pour la gestion des logs
+        let logsInterval = null;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            loadJobs();
+            loadResults();
+            loadExecutionStatus();
+            setInterval(loadExecutionStatus, 2000); // Vérifier l'état toutes les 2 secondes
+        });
+
+        // Gestion des onglets
+        function showTab(tabName) {
+            // Masquer tous les onglets
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Afficher l'onglet sélectionné
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Charger le contenu spécifique
+            if (tabName === 'results') {
+                loadResults();
+            } else if (tabName === 'config') {
+                loadConfig();
+            }
+        }
+
+        function showConfigTab(configType) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            loadConfig(configType);
+        }
+
+        // Chargement des offres d'emploi
+        async function loadJobs() {
+            try {
+                const response = await fetch('/relevant-urls.json');
+                const data = await response.json();
+                
+                // Normaliser les URLs pour s'assurer qu'elles ont les propriétés requises
+                allJobs = (data.urls || []).map(job => ({
+                    ...job,
+                    applied: job.applied !== undefined ? job.applied : false,
+                    deleted: job.deleted !== undefined ? job.deleted : false
+                }));
+                
+                displayJobs();
+                updateStats();
+            } catch (error) {
+                console.error('Erreur lors du chargement des offres:', error);
+                document.getElementById('jobsList').innerHTML = '<div class="alert alert-error">Erreur lors du chargement des offres</div>';
+            }
+        }
+
+        function displayJobs() {
+            const container = document.getElementById('jobsList');
+            if (allJobs.length === 0) {
+                container.innerHTML = '<div class="alert alert-warning">Aucune offre d\'emploi trouvée</div>';
+                return;
+            }
+
+            const html = allJobs.map(job => {
+                const deadline = job.deadline ? new Date(job.deadline) : null;
+                const now = new Date();
+                let status = 'gray';
+                let statusText = 'Sans deadline';
+
+                if (deadline) {
+                    const diffDays = Math.ceil((deadline - now) / (1000 * 60 * 60 * 24));
+                    if (diffDays < 0) {
+                        status = 'expired';
+                        statusText = 'Expirée';
+                    } else if (diffDays <= 3) {
+                        status = 'red';
+                        statusText = 'Urgent';
+                    } else if (diffDays <= 7) {
+                        status = 'orange';
+                        statusText = 'Bientôt';
+                    } else if (diffDays <= 15) {
+                        status = 'green';
+                        statusText = 'Normal';
+                    } else {
+                        status = 'blue';
+                        statusText = 'Lointain';
+                    }
+                }
+
+                if (job.applied) {
+                    status = 'applied';
+                    statusText = 'Postulée';
+                }
+
+                return `
+                    <div class="job-card ${status}" data-status="${status}">
+                        <div class="job-title">${job.title || 'Sans titre'}</div>
+                        <a href="${job.url}" target="_blank" class="job-url">${job.url}</a>
+                        <div class="job-meta">
+                            <span>📅 Ajouté: ${job.added_at}</span>
+                            ${deadline ? `<span>⏰ Deadline: ${deadline.toLocaleDateString('fr-BE')}</span>` : ''}
+                            <span>🏷️ ${statusText}</span>
+                        </div>
+                        <div class="job-actions">
+                            <button class="btn btn-success" onclick="toggleApplied('${job.url}')">
+                                ${job.applied ? '✅ Postulée' : '📝 Marquer comme postulée'}
+                            </button>
+                            <button class="btn btn-primary" onclick="openEditModal('${job.url}')">✏️ Modifier</button>
+                            <button class="btn btn-danger" onclick="openDeleteModal('${job.url}')">🗑️ Supprimer</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        function updateStats() {
+            const total = allJobs.length;
+            const applied = allJobs.filter(job => job.applied).length;
+            const expired = allJobs.filter(job => {
+                if (!job.deadline || job.applied) return false;
+                return new Date(job.deadline) < new Date();
+            }).length;
+            const urgent = allJobs.filter(job => {
+                if (!job.deadline || job.applied) return false;
+                const diffDays = Math.ceil((new Date(job.deadline) - new Date()) / (1000 * 60 * 60 * 24));
+                return diffDays >= 0 && diffDays <= 3;
+            }).length;
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <h3>${total}</h3>
+                    <p>Total des offres</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${urgent}</h3>
+                    <p>Urgentes</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${applied}</h3>
+                    <p>Postulées</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${expired}</h3>
+                    <p>Expirées</p>
+                </div>
+            `;
+        }
+
+        function filterJobs() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            const filteredJobs = allJobs.filter(job => {
+                const matchesSearch = job.title.toLowerCase().includes(searchTerm) || 
+                                    job.url.toLowerCase().includes(searchTerm);
+                
+                if (!matchesSearch) return false;
+                
+                if (statusFilter === 'all') return true;
+                
+                const deadline = job.deadline ? new Date(job.deadline) : null;
+                const now = new Date();
+                
+                if (statusFilter === 'applied') return job.applied;
+                if (statusFilter === 'expired') {
+                    return deadline && deadline < now && !job.applied;
+                }
+                if (statusFilter === 'gray') return !deadline;
+                
+                if (deadline) {
+                    const diffDays = Math.ceil((deadline - now) / (1000 * 60 * 60 * 24));
+                    if (statusFilter === 'red') return diffDays >= 0 && diffDays <= 3;
+                    if (statusFilter === 'orange') return diffDays > 3 && diffDays <= 7;
+                    if (statusFilter === 'green') return diffDays > 7 && diffDays <= 15;
+                    if (statusFilter === 'blue') return diffDays > 15;
+                }
+                
+                return false;
+            });
+            
+            // Afficher les résultats filtrés
+            const container = document.getElementById('jobsList');
+            if (filteredJobs.length === 0) {
+                container.innerHTML = '<div class="alert alert-warning">Aucune offre ne correspond aux critères</div>';
+                return;
+            }
+            
+            // Réutiliser la logique d'affichage mais avec les jobs filtrés
+            const originalJobs = allJobs;
+            allJobs = filteredJobs;
+            displayJobs();
+            allJobs = originalJobs;
+        }
+
+        function refreshJobs() {
+            loadJobs();
+        }
+
+        // Gestion des modales
+        function openAddModal() {
+            document.getElementById('addModal').style.display = 'block';
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+            document.getElementById('addForm').reset();
+        }
+
+        function openEditModal(url) {
+            const job = allJobs.find(j => j.url === url);
+            if (job) {
+                document.getElementById('editUrl').value = url;
+                document.getElementById('editTitle').value = job.title || '';
+                document.getElementById('editDeadline').value = job.deadline ? job.deadline.split('T')[0] : '';
+                document.getElementById('editModal').style.display = 'block';
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        function openDeleteModal(url) {
+            const job = allJobs.find(j => j.url === url);
+            if (job) {
+                document.getElementById('deleteTitle').textContent = job.title || 'Sans titre';
+                document.getElementById('deleteUrl').textContent = url;
+                document.getElementById('deleteModal').style.display = 'block';
+                document.getElementById('deleteModal').dataset.url = url;
+            }
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        // Actions sur les offres
+        async function toggleApplied(url) {
+            const job = allJobs.find(j => j.url === url);
+            if (job) {
+                job.applied = !job.applied;
+                await saveJobs();
+                displayJobs();
+                updateStats();
+            }
+        }
+
+        async function confirmDelete() {
+            const url = document.getElementById('deleteModal').dataset.url;
+            allJobs = allJobs.filter(job => job.url !== url);
+            await saveJobs();
+            displayJobs();
+            updateStats();
+            closeDeleteModal();
+        }
+
+        async function saveJobs() {
+            try {
+                const response = await fetch('/relevant-urls.json', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        urls: allJobs
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la sauvegarde');
+                }
+            } catch (error) {
+                console.error('Erreur lors de la sauvegarde:', error);
+                alert('Erreur lors de la sauvegarde');
+            }
+        }
+
+        // Gestion des formulaires
+        document.getElementById('addForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('addTitle').value;
+            const url = document.getElementById('addUrl').value;
+            const deadline = document.getElementById('addDeadline').value;
+            
+            // Vérifier si l'URL existe déjà
+            if (allJobs.find(job => job.url === url)) {
+                alert('Cette URL existe déjà dans la liste !');
+                return;
+            }
+            
+            const newJob = {
+                url: url,
+                title: title,
+                added_at: getCurrentBelgianDate(),
+                deadline: deadline || null,
+                applied: false,
+                deleted: false
+            };
+            
+            allJobs.push(newJob);
+            await saveJobs();
+            displayJobs();
+            updateStats();
+            closeAddModal();
+        });
+
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const url = document.getElementById('editUrl').value;
+            const title = document.getElementById('editTitle').value;
+            const deadline = document.getElementById('editDeadline').value;
+            
+            const job = allJobs.find(j => j.url === url);
+            if (job) {
+                job.title = title;
+                job.deadline = deadline || null;
+                await saveJobs();
+                displayJobs();
+                closeEditModal();
+            }
+        });
+
+        // Utilitaires
+        function getCurrentBelgianDate() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // Gestion de l'exécution
+        async function loadExecutionStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                const statusDiv = document.getElementById('executionStatus');
+                const messageP = document.getElementById('executionMessage');
+                const progressDiv = document.getElementById('executionProgress');
+                const progressBar = document.getElementById('progressBar');
+                const progressText = document.getElementById('progressText');
+                const executeBtn = document.getElementById('executeBtn');
+                const stopBtn = document.getElementById('stopBtn');
+                const clearLogsBtn = document.getElementById('clearLogsBtn');
+                const logsSection = document.getElementById('logsSection');
+                
+                if (data.execution.isRunning) {
+                    statusDiv.className = 'execution-status running';
+                    messageP.textContent = `Exécution en cours... ${data.execution.currentQuery || ''}`;
+                    progressDiv.style.display = 'block';
+                    progressBar.style.width = `${data.execution.progress || 0}%`;
+                    progressText.textContent = `${data.execution.progress || 0}%`;
+                    executeBtn.style.display = 'none';
+                    stopBtn.style.display = 'inline-block';
+                    clearLogsBtn.style.display = 'inline-block';
+                    logsSection.style.display = 'block';
+                    
+                    // Charger les logs en temps réel
+                    loadLogs();
+                    
+                    // Démarrer l'actualisation des logs
+                    if (!logsInterval) {
+                        logsInterval = setInterval(loadLogs, 1000);
+                    }
+                } else {
+                    statusDiv.className = 'execution-status';
+                    messageP.textContent = 'Aucune exécution en cours';
+                    progressDiv.style.display = 'none';
+                    executeBtn.style.display = 'inline-block';
+                    stopBtn.style.display = 'none';
+                    clearLogsBtn.style.display = 'none';
+                    logsSection.style.display = 'none';
+                    
+                    // Arrêter l'actualisation des logs
+                    if (logsInterval) {
+                        clearInterval(logsInterval);
+                        logsInterval = null;
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement du statut:', error);
+            }
+        }
+
+        async function loadLogs() {
+            try {
+                const response = await fetch('/api/logs');
+                const data = await response.json();
+                
+                const logsContainer = document.getElementById('logsContainer');
+                
+                if (data.logs && data.logs.length > 0) {
+                    const logsHtml = data.logs.map(log => {
+                        const timestamp = new Date(log.timestamp).toLocaleTimeString('fr-BE');
+                        const typeClass = {
+                            'stdout': 'color: #27ae60',
+                            'stderr': 'color: #e74c3c',
+                            'error': 'color: #e74c3c',
+                            'system': 'color: #f39c12'
+                        }[log.type] || 'color: #ecf0f1';
+                        
+                        return `<div style="${typeClass}">[${timestamp}] ${log.message}</div>`;
+                    }).join('');
+                    
+                    logsContainer.innerHTML = logsHtml;
+                    logsContainer.scrollTop = logsContainer.scrollHeight;
+                } else {
+                    logsContainer.innerHTML = '<div style="color: #7f8c8d;">Aucun log disponible</div>';
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des logs:', error);
+                document.getElementById('logsContainer').innerHTML = '<div style="color: #e74c3c;">Erreur lors du chargement des logs</div>';
+            }
+        }
+
+        function clearLogs() {
+            document.getElementById('logsContainer').innerHTML = '<div style="color: #7f8c8d;">Logs vidés</div>';
+        }
+
+        async function executeCrawler() {
+            const testMode = document.getElementById('testMode').checked;
+            
+            try {
+                const response = await fetch('/api/execute', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ testMode })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    loadExecutionStatus();
+                } else {
+                    alert('Erreur: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Erreur lors de l\'exécution:', error);
+                alert('Erreur lors de l\'exécution');
+            }
+        }
+
+        async function stopExecution() {
+            try {
+                const response = await fetch('/api/stop', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Attendre un peu pour que l'arrêt soit effectif
+                    setTimeout(() => {
+                        loadExecutionStatus();
+                    }, 1000);
+                } else {
+                    alert('Erreur: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Erreur lors de l\'arrêt:', error);
+                alert('Erreur lors de l\'arrêt');
+            }
+        }
+
+        // Gestion des résultats
+        async function loadResults() {
+            try {
+                const response = await fetch('/api/results');
+                const data = await response.json();
+                allResults = data;
+                displayResults();
+                updateDateFilter();
+            } catch (error) {
+                console.error('Erreur lors du chargement des résultats:', error);
+                document.getElementById('resultsList').innerHTML = '<div class="alert alert-error">Erreur lors du chargement des résultats</div>';
+            }
+        }
+
+        function displayResults() {
+            const container = document.getElementById('resultsList');
+            if (allResults.length === 0) {
+                container.innerHTML = '<div class="alert alert-warning">Aucun résultat trouvé</div>';
+                return;
+            }
+
+            const html = allResults.map((result, index) => {
+                const date = new Date(result.date_iso).toLocaleDateString('fr-BE');
+                const time = new Date(result.date_iso).toLocaleTimeString('fr-BE');
+                
+                // Grouper les URLs par statut
+                const urlsByStatus = {};
+                result.all_processed_urls.forEach(url => {
+                    if (!urlsByStatus[url.status]) {
+                        urlsByStatus[url.status] = [];
+                    }
+                    urlsByStatus[url.status].push(url);
+                });
+                
+                return `
+                    <div class="result-item">
+                        <div class="result-header" onclick="toggleResultDetails(${index})">
+                            <h4>📊 Exécution du ${date} à ${time}</h4>
+                            <div class="result-meta">
+                                <span>📝 ${result.total_queries} requêtes</span>
+                                <span>✅ ${result.successful_queries} réussies</span>
+                                <span>🔗 ${result.all_processed_urls.length} URLs traitées</span>
+                                <span>📁 ${(result.size / 1024).toFixed(1)} KB</span>
+                            </div>
+                            <div class="expand-icon" id="expand-icon-${index}">▼</div>
+                        </div>
+                        
+                        <div class="result-details" id="result-details-${index}" style="display: none;">
+                            <div class="urls-summary">
+                                <h5>📊 Résumé par statut:</h5>
+                                <div class="status-summary">
+                                    ${Object.entries(urlsByStatus).map(([status, urls]) => `
+                                        <div class="status-group">
+                                            <span class="status-badge ${status}">${getStatusLabel(status)}: ${urls.length}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="urls-by-status">
+                                ${Object.entries(urlsByStatus).map(([status, urls]) => `
+                                    <div class="status-section">
+                                        <h6 class="status-header ${status}">
+                                            ${getStatusLabel(status)} (${urls.length})
+                                            <button class="btn-toggle" onclick="toggleStatusSection('${index}-${status}')">
+                                                <span id="toggle-${index}-${status}">▼</span>
+                                            </button>
+                                        </h6>
+                                        <div class="status-urls" id="urls-${index}-${status}" style="display: none;">
+                                            ${urls.map(url => `
+                                                <div class="url-item ${url.status}">
+                                                    <div class="url-title">${url.title || 'Sans titre'}</div>
+                                                    <a href="${url.url}" target="_blank" class="url-link">${url.url}</a>
+                                                    <div class="url-meta">
+                                                        <span class="url-status ${url.status}">${url.status}</span>
+                                                        <span class="url-query">Query: ${url.query}</span>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            <div class="result-actions">
+                                <button class="btn btn-secondary" onclick="viewFullResult('${result.filename}')">📄 Voir le détail complet</button>
+                                <button class="btn btn-primary" onclick="downloadResult('${result.filename}')">💾 Télécharger JSON</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'system_excluded': '🚫 Exclues par système',
+                'user_deleted': '🗑️ Supprimées par utilisateur',
+                'already_relevant': '✅ Déjà pertinentes',
+                'retrieved': '🔍 Récupérées',
+                'analyzed': '🤖 Analysées',
+                'skipped_empty_content': '⚠️ Contenu vide',
+                'skipped_already_relevant': '⏭️ Déjà pertinentes',
+                'skipped_user_deleted': '⏭️ Supprimées',
+                'skipped_system_excluded': '⏭️ Exclues'
+            };
+            return labels[status] || status;
+        }
+
+        function toggleResultDetails(index) {
+            const details = document.getElementById(`result-details-${index}`);
+            const icon = document.getElementById(`expand-icon-${index}`);
+            
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+                icon.textContent = '▲';
+            } else {
+                details.style.display = 'none';
+                icon.textContent = '▼';
+            }
+        }
+
+        function toggleStatusSection(sectionId) {
+            const urls = document.getElementById(`urls-${sectionId}`);
+            const toggle = document.getElementById(`toggle-${sectionId}`);
+            
+            if (urls.style.display === 'none') {
+                urls.style.display = 'block';
+                toggle.textContent = '▲';
+            } else {
+                urls.style.display = 'none';
+                toggle.textContent = '▼';
+            }
+        }
+
+        function downloadResult(filename) {
+            const link = document.createElement('a');
+            link.href = `/api/results/${filename}`;
+            link.download = filename;
+            link.click();
+        }
+
+        function updateDateFilter() {
+            const dateFilter = document.getElementById('dateFilter');
+            const dates = [...new Set(allResults.map(r => r.date))].sort().reverse();
+            
+            dateFilter.innerHTML = '<option value="all">Toutes les dates</option>' +
+                dates.map(date => `<option value="${date}">${date}</option>`).join('');
+        }
+
+        function filterResults() {
+            const searchTerm = document.getElementById('resultsSearch').value.toLowerCase();
+            const dateFilter = document.getElementById('dateFilter').value;
+            
+            const filtered = allResults.filter(result => {
+                const matchesSearch = result.filename.toLowerCase().includes(searchTerm) ||
+                                   result.date.toLowerCase().includes(searchTerm);
+                const matchesDate = dateFilter === 'all' || result.date === dateFilter;
+                return matchesSearch && matchesDate;
+            });
+            
+            // Afficher les résultats filtrés
+            const originalResults = allResults;
+            allResults = filtered;
+            displayResults();
+            allResults = originalResults;
+        }
+
+        async function viewFullResult(filename) {
+            try {
+                const response = await fetch(`/api/results/${filename}`);
+                const data = await response.json();
+                
+                // Ouvrir dans une nouvelle fenêtre ou afficher dans une modale
+                const newWindow = window.open('', '_blank');
+                newWindow.document.write(`
+                    <html>
+                        <head><title>Résultat complet - ${filename}</title></head>
+                        <body>
+                            <h1>Résultat complet - ${filename}</h1>
+                            <pre style="white-space: pre-wrap; font-family: monospace; font-size: 12px;">${JSON.stringify(data, null, 2)}</pre>
+                        </body>
+                    </html>
+                `);
+            } catch (error) {
+                console.error('Erreur lors du chargement du résultat:', error);
+                alert('Erreur lors du chargement du résultat');
+            }
+        }
+
+        // Gestion de la configuration
+        async function loadConfig(configType = 'profile') {
+            try {
+                const response = await fetch(`/api/config/${configType}`);
+                const data = await response.json();
+                currentConfig[configType] = data;
+                displayConfig(configType, data);
+            } catch (error) {
+                console.error('Erreur lors du chargement de la configuration:', error);
+                document.getElementById('configContent').innerHTML = '<div class="alert alert-error">Erreur lors du chargement de la configuration</div>';
+            }
+        }
+
+        function displayConfig(configType, data) {
+            const container = document.getElementById('configContent');
+            
+            const configNames = {
+                'profile': 'Profil du candidat',
+                'queries': 'Requêtes de recherche',
+                'exclusions': 'Critères d\'exclusion'
+            };
+            
+            if (configType === 'profile') {
+                displayProfileConfig(data);
+            } else if (configType === 'queries') {
+                displayQueriesConfig(data);
+            } else if (configType === 'exclusions') {
+                displayExclusionsConfig(data);
+            }
+        }
+
+
+        function displayProfileConfig(data) {
+            const container = document.getElementById('configContent');
+            
+            let profilesHtml = '';
+            if (data.profils_potentiels && Array.isArray(data.profils_potentiels)) {
+                profilesHtml = data.profils_potentiels.map((profile, index) => `
+                    <div class="profile-section" style="border: 1px solid #ecf0f1; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                        <h4>Profil ${index + 1}</h4>
+                        <div class="form-group">
+                            <label>Catégorie :</label>
+                            <input type="text" value="${profile.categorie || ''}" data-field="categorie" data-index="${index}">
+                        </div>
+                        <div class="form-group">
+                            <label>Titres d'exemples (un par ligne) :</label>
+                            <textarea rows="3" data-field="intitules_exemples" data-index="${index}">${(profile.intitules_exemples || []).join('\n')}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Contextes (un par ligne) :</label>
+                            <textarea rows="3" data-field="contextes" data-index="${index}">${(profile.contextes || []).join('\n')}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Pourquoi :</label>
+                            <textarea rows="2" data-field="pourquoi" data-index="${index}">${profile.pourquoi || ''}</textarea>
+                        </div>
+                        <button type="button" class="btn btn-danger" onclick="removeProfile(${index})">🗑️ Supprimer ce profil</button>
+                    </div>
+                `).join('');
+            }
+            
+            container.innerHTML = `
+                <h3>👤 Profil du Candidat</h3>
+                <form id="configForm">
+                    <div id="profilesContainer">
+                        ${profilesHtml}
+                    </div>
+                    <div class="form-group">
+                        <button type="button" class="btn btn-success" onclick="addProfile()">➕ Ajouter un profil</button>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="loadConfig('profile')">🔄 Recharger</button>
+                        <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('configForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const profiles = [];
+                const profileSections = document.querySelectorAll('.profile-section');
+                
+                profileSections.forEach(section => {
+                    const index = section.querySelector('[data-index]').dataset.index;
+                    const profile = {
+                        categorie: section.querySelector('[data-field="categorie"]').value,
+                        intitules_exemples: section.querySelector('[data-field="intitules_exemples"]').value.split('\n').filter(s => s.trim()),
+                        contextes: section.querySelector('[data-field="contextes"]').value.split('\n').filter(s => s.trim()),
+                        pourquoi: section.querySelector('[data-field="pourquoi"]').value
+                    };
+                    profiles.push(profile);
+                });
+                
+                const configData = {
+                    profils_potentiels: profiles
+                };
+                
+                await saveConfig('profile', configData);
+            });
+        }
+
+        function displayQueriesConfig(data) {
+            const container = document.getElementById('configContent');
+            
+            const queriesText = (data.queries || []).join('\n');
+            
+            container.innerHTML = `
+                <h3>🔍 Requêtes de Recherche</h3>
+                <form id="configForm">
+                    <div class="form-group">
+                        <label for="queriesList">Requêtes (une par ligne) :</label>
+                        <textarea id="queriesList" rows="15" placeholder="Chaque ligne = une requête de recherche...">${queriesText}</textarea>
+                        <small style="color: #7f8c8d; font-size: 0.9em;">
+                            💡 Conseil: Utilisez des guillemets pour des expressions exactes, ajoutez "Belgique" pour limiter géographiquement
+                        </small>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="loadConfig('queries')">🔄 Recharger</button>
+                        <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('configForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const queries = document.getElementById('queriesList').value
+                    .split('\n')
+                    .map(q => q.trim())
+                    .filter(q => q.length > 0);
+                
+                const configData = {
+                    queries: queries
+                };
+                
+                await saveConfig('queries', configData);
+            });
+        }
+
+        function displayExclusionsConfig(data) {
+            const container = document.getElementById('configContent');
+            
+            const exclusionsText = (data.exclusions || []).join('\n');
+            
+            container.innerHTML = `
+                <h3>🚫 Critères d'Exclusion</h3>
+                <form id="configForm">
+                    <div class="form-group">
+                        <label for="exclusionsList">Critères d'exclusion (un par ligne) :</label>
+                        <textarea id="exclusionsList" rows="15" placeholder="Chaque ligne = un critère d'exclusion...">${exclusionsText}</textarea>
+                        <small style="color: #7f8c8d; font-size: 0.9em;">
+                            💡 Conseil: Utilisez des expressions précises comme "nécessité d'avoir un doctorat" ou "l'offre porte sur un stage"
+                        </small>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="loadConfig('exclusions')">🔄 Recharger</button>
+                        <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('configForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const exclusions = document.getElementById('exclusionsList').value
+                    .split('\n')
+                    .map(e => e.trim())
+                    .filter(e => e.length > 0);
+                
+                const configData = {
+                    exclusions: exclusions
+                };
+                
+                await saveConfig('exclusions', configData);
+            });
+        }
+
+        // Fonctions utilitaires pour les profils
+        function addProfile() {
+            const container = document.getElementById('profilesContainer');
+            const index = container.children.length;
+            
+            const profileHtml = `
+                <div class="profile-section" style="border: 1px solid #ecf0f1; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                    <h4>Profil ${index + 1}</h4>
+                    <div class="form-group">
+                        <label>Catégorie :</label>
+                        <input type="text" value="" data-field="categorie" data-index="${index}">
+                    </div>
+                    <div class="form-group">
+                        <label>Titres d'exemples (un par ligne) :</label>
+                        <textarea rows="3" data-field="intitules_exemples" data-index="${index}"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Contextes (un par ligne) :</label>
+                        <textarea rows="3" data-field="contextes" data-index="${index}"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Pourquoi :</label>
+                        <textarea rows="2" data-field="pourquoi" data-index="${index}"></textarea>
+                    </div>
+                    <button type="button" class="btn btn-danger" onclick="removeProfile(${index})">🗑️ Supprimer ce profil</button>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', profileHtml);
+        }
+
+        function removeProfile(index) {
+            const container = document.getElementById('profilesContainer');
+            const sections = container.querySelectorAll('.profile-section');
+            if (sections[index]) {
+                sections[index].remove();
+            }
+        }
+
+        async function saveConfig(configType, configData) {
+            try {
+                const response = await fetch(`/api/config/${configType}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(configData)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Configuration sauvegardée avec succès !');
+                } else {
+                    alert('Erreur lors de la sauvegarde: ' + result.error);
+                }
+            } catch (error) {
+                alert('Erreur lors de la sauvegarde: ' + error.message);
+            }
+        }
+
+        // Fermer les modales en cliquant à l'extérieur
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -46,3 +46,8 @@ output/
 results/
 *.json.bak
 
+# Generated reports (keep examples if needed)
+# results/*.json
+# results/*.txt
+# results/*.md
+

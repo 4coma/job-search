@@ -1,0 +1,19 @@
+{
+  "updated_at": "2025-10-24T11:47:57.623Z",
+  "urls": [
+    "https://jobs.ethias.be/fr/jobs/data-analyst-2279",
+    "https://travaillerpour.be/fr/jobs/afg25137-data-analyst-mfx",
+    "https://jobs.belfius.be/go/Data-Scientist%2C-Actuary-&-Quant_fr/8938901/",
+    "https://be.linkedin.com/jobs/view/product-owner-work-program-management-at-elia-group-4315207744",
+    "https://www.optioncarriere.be/emploi-data-engineer",
+    "https://jobs.nbb.be/fr/offres-demploi/functional-data-analyst-fhx",
+    "https://www.alterjob.be/",
+    "http://travaillerpour.be/fr",
+    {
+      "url": "https://example.com/test-job",
+      "added_at": "24/10/2025 13:47:57",
+      "deadline": null,
+      "title": "Data Analyst - Test Company"
+    }
+  ]
+}

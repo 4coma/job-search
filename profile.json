@@ -1,95 +1,94 @@
 {
-    "profils_potentiels": [
-      {
-        "categorie": "Conception et architecture de systèmes numériques",
-        "intitules_exemples": [
-          "Concepteur de systèmes numériques",
-          "Architecte d’information",
-          "Spécialiste en structuration ou gouvernance de données"
-        ],
-        "contextes": [
-          "Institutions publiques",
-          "Banques centrales",
-          "Universités",
-          "Administrations européennes"
-        ],
-        "pourquoi": "Tu relis besoins humains, logique organisationnelle et architecture technique. Tu conçois des systèmes cohérents, structurés et documentés."
-      },
-      {
-        "categorie": "Analyse et gouvernance de la donnée",
-        "intitules_exemples": [
-          "Data analyst (gouvernance/qualité)",
-          "Data steward",
-          "Chargé de projets data et transformation digitale"
-        ],
-        "contextes": [
-          "Banques publiques",
-          "Instituts de recherche",
-          "Organismes statistiques",
-          "Administrations"
-        ],
-        "pourquoi": "Tu combines rigueur méthodologique, sens du contexte et souci de cohérence des données dans les processus décisionnels."
-      },
-      {
-        "categorie": "Recherche et innovation numérique",
-        "intitules_exemples": [
-          "Chercheur en innovation numérique",
-          "Chef de projet R&D",
-          "Coordinateur innovation"
-        ],
-        "contextes": [
-          "Centres de recherche",
-          "Laboratoires publics",
-          "Projets européens",
-          "Institutions de santé ou juridiques"
-        ],
-        "pourquoi": "Tu es à l’aise dans les environnements interdisciplinaires où technique, société et conception se rencontrent."
-      },
-      {
-        "categorie": "Conception et pilotage de plateformes numériques",
-        "intitules_exemples": [
-          "Product owner",
-          "Chef de projet numérique",
-          "Concepteur de services data-driven"
-        ],
-        "contextes": [
-          "Startups publiques",
-          "Civic tech",
-          "Entreprises à mission",
-          "ONG technologiques"
-        ],
-        "pourquoi": "Tu maîtrises le passage de la conception à la mise en œuvre, avec une attention forte à la finalité sociale et à la clarté de l’expérience utilisateur."
-      },
-      {
-        "categorie": "Structuration et ingénierie de la connaissance",
-        "intitules_exemples": [
-          "Knowledge designer",
-          "Spécialiste en modélisation sémantique",
-          "Chargé de documentation numérique"
-        ],
-        "contextes": [
-          "Universités",
-          "Musées",
-          "Fondations",
-          "Organisations internationales"
-        ],
-        "pourquoi": "Tu sais organiser, formaliser et rendre intelligibles des corpus complexes, en construisant des structures de sens exploitables."
-      },
-      {
-        "categorie": "Transformation numérique et stratégie publique",
-        "intitules_exemples": [
-          "Conseiller numérique",
-          "Chef de projet digital",
-          "Expert innovation dans le secteur public"
-        ],
-        "contextes": [
-          "Ministères",
-          "Administrations régionales",
-          "Institutions européennes",
-          "Fondations"
-        ],
-        "pourquoi": "Tu possèdes une vision systémique et interdisciplinaire du numérique, capable d’articuler enjeux techniques, humains et politiques."
-      }
-    ]
-  }
-  
+  "profils_potentiels": [
+    {
+      "categorie": "Conception et architecture de systèmes numériques",
+      "intitules_exemples": [
+        "Concepteur de systèmes numériques",
+        "Architecte d’information",
+        "Spécialiste en structuration ou gouvernance de données"
+      ],
+      "contextes": [
+        "Institutions publiques",
+        "Banques centrales",
+        "Universités",
+        "Administrations européennes"
+      ],
+      "pourquoi": "relis besoins humains, logique organisationnelle et architecture technique. conçois des systèmes cohérents, structurés et documentés."
+    },
+    {
+      "categorie": "Analyse et gouvernance de la donnée",
+      "intitules_exemples": [
+        "Data analyst (gouvernance/qualité)",
+        "Data steward",
+        "Chargé de projets data et transformation digitale"
+      ],
+      "contextes": [
+        "Banques publiques",
+        "Instituts de recherche",
+        "Organismes statistiques",
+        "Administrations"
+      ],
+      "pourquoi": "combine rigueur méthodologique, sens du contexte et souci de cohérence des données dans les processus décisionnels."
+    },
+    {
+      "categorie": "Recherche et innovation numérique",
+      "intitules_exemples": [
+        "Chercheur en innovation numérique",
+        "Chef de projet R&D",
+        "Coordinateur innovation"
+      ],
+      "contextes": [
+        "Centres de recherche",
+        "Laboratoires publics",
+        "Projets européens",
+        "Institutions de santé ou juridiques"
+      ],
+      "pourquoi": "est à l’aise dans les environnements interdisciplinaires où technique, société et conception se rencontrent."
+    },
+    {
+      "categorie": "Conception et pilotage de plateformes numériques",
+      "intitules_exemples": [
+        "Product owner",
+        "Chef de projet numérique",
+        "Concepteur de services data-driven"
+      ],
+      "contextes": [
+        "Startups publiques",
+        "Civic tech",
+        "Entreprises à mission",
+        "ONG technologiques"
+      ],
+      "pourquoi": "maîtrise le passage de la conception à la mise en œuvre, avec une attention forte à la finalité sociale et à la clarté de l’expérience utilisateur."
+    },
+    {
+      "categorie": "Structuration et ingénierie de la connaissance",
+      "intitules_exemples": [
+        "Knowledge designer",
+        "Spécialiste en modélisation sémantique",
+        "Chargé de documentation numérique"
+      ],
+      "contextes": [
+        "Universités",
+        "Musées",
+        "Fondations",
+        "Organisations internationales"
+      ],
+      "pourquoi": "sait organiser, formaliser et rendre intelligibles des corpus complexes, en construisant des structures de sens exploitables."
+    },
+    {
+      "categorie": "Transformation numérique et stratégie publique",
+      "intitules_exemples": [
+        "Conseiller numérique",
+        "Chef de projet digital",
+        "Expert innovation dans le secteur public"
+      ],
+      "contextes": [
+        "Ministères",
+        "Administrations régionales",
+        "Institutions européennes",
+        "Fondations"
+      ],
+      "pourquoi": "possède une vision systémique et interdisciplinaire du numérique, capable d’articuler enjeux techniques, humains et politiques."
+    }
+  ]
+}
